@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+program=${0##*/}
+dir=${0%/*}
+
+usage() {
+    printf 'Usage: %s COMMAND [ARGS]\n' "$program"
+    printf '\n'
+    printf 'Commands:\n'
+    printf '  url    Generate a Gravatar URL\n'
+    printf '  get    Download a Gravatar image\n'
+    printf '  help   Show this help message\n'
+    printf '\n'
+    printf 'Use "%s COMMAND help" for more information on a command.\n' "$program"
+}
+
+if (($# == 0)); then
+    usage
+    exit 1
+fi
+
+case $1 in
+url)
+    shift
+    if [[ $1 == "help" ]]; then
+        "$dir/gravatar-url" --help
+    else
+        "$dir/gravatar-url" "$@"
+    fi
+    ;;
+
+get)
+    shift
+    if [[ $1 == "help" ]]; then
+        "$dir/gravatar-get" --help
+    else
+        "$dir/gravatar-get" "$@"
+    fi
+    ;;
+
+help)
+    shift
+    case $1 in
+    url) "$dir/gravatar-url" --help ;;
+    get) "$dir/gravatar-get" --help ;;
+    *) usage ;;
+    esac
+    ;;
+
+*)
+    if [[ $1 ]]; then
+        # Default to url subcommand
+        "$dir/gravatar-url" "$@"
+    else
+        usage
+        exit 1
+    fi
+    ;;
+esac

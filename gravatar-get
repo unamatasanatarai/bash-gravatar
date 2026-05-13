@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+
+program=${0##*/}
+dir=${0%/*}
+
+filename=gravatar.jpg
+args_for_url=()
+
+usage() {
+    printf 'Usage: %s EMAIL [OPTIONS]\n' "$program"
+    printf '\n'
+    printf 'Options:\n'
+    printf '  -s, --size SIZE        Avatar size in pixels (passed to gravatar-url)\n'
+    printf '  -d, --default TYPE     Default image type (passed to gravatar-url)\n'
+    printf '  -f, --filename NAME    Output filename (default: gravatar.jpg)\n'
+    printf '  -h, --help             Show this help message\n'
+}
+
+if (($# == 0)); then
+    usage
+    exit 1
+fi
+
+while (($#)); do
+    case $1 in
+    -h | --help)
+        usage
+        exit 0
+        ;;
+
+    -f | --filename)
+        shift
+
+        if [[ ! $1 ]]; then
+            printf 'error: missing filename value\n' >&2
+            exit 1
+        fi
+
+        filename=$1
+        ;;
+
+    *)
+        args_for_url+=("$1")
+        ;;
+    esac
+
+    shift
+done
+
+if ! url=$("$dir/gravatar-url" "${args_for_url[@]}"); then
+    exit 1
+fi
+
+if [[ ! $url ]]; then
+    printf 'error: failed to retrieve gravatar url\n' >&2
+    exit 1
+fi
+
+printf 'Downloading to %s...\n' "$filename"
+
+if ! curl -sSL -o "$filename" "$url"; then
+    printf 'error: failed to download image from %s\n' "$url" >&2
+    exit 3
+fi
+
+printf 'Done.\n'
