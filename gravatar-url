@@ -7,72 +7,72 @@ size=200
 default=identicon
 
 usage() {
-    printf 'Usage: %s EMAIL [OPTIONS]\n' "$program"
-    printf '\n'
-    printf 'Options:\n'
-    printf '  -s, --size SIZE      Avatar size in pixels (default: 200)\n'
-    printf '  -d, --default TYPE   Default image type (default: identicon)\n'
-    printf '  -h, --help           Show this help message\n'
-    printf '\n'
-    printf 'Default image types:\n'
-    printf '  404 mp identicon monsterid wavatar retro robohash blank\n'
+	printf 'Usage: %s EMAIL [OPTIONS]\n' "$program"
+	printf '\n'
+	printf 'Options:\n'
+	printf '  -s, --size SIZE      Avatar size in pixels (default: 200)\n'
+	printf '  -d, --default TYPE   Default image type (default: identicon)\n'
+	printf '  -h, --help           Show this help message\n'
+	printf '\n'
+	printf 'Default image types:\n'
+	printf '  404 mp identicon monsterid wavatar retro robohash blank\n'
 }
 
 if (($# == 0)); then
-    usage
-    exit 1
+	usage
+	exit 1
 fi
 
 while (($#)); do
-    case $1 in
-    -h | --help)
-        usage
-        exit 0
-        ;;
+	case $1 in
+	-h | --help)
+		usage
+		exit 0
+		;;
 
-    -s | --size)
-        shift
+	-s | --size)
+		shift
 
-        if [[ ! $1 ]]; then
-            printf 'error: missing size value\n' >&2
-            exit 1
-        fi
+		if [[ ! $1 ]]; then
+			printf 'error: missing size value\n' >&2
+			exit 1
+		fi
 
-        size=$1
-        ;;
+		size=$1
+		;;
 
-    -d | --default)
-        shift
+	-d | --default)
+		shift
 
-        if [[ ! $1 ]]; then
-            printf 'error: missing default value\n' >&2
-            exit 1
-        fi
+		if [[ ! $1 ]]; then
+			printf 'error: missing default value\n' >&2
+			exit 1
+		fi
 
-        default=$1
-        ;;
+		default=$1
+		;;
 
-    --)
-        shift
-        break
-        ;;
+	--)
+		shift
+		break
+		;;
 
-    -*)
-        printf 'error: unknown option: %s\n' "$1" >&2
-        exit 1
-        ;;
+	-*)
+		printf 'error: unknown option: %s\n' "$1" >&2
+		exit 1
+		;;
 
-    *)
-        if [[ $email ]]; then
-            printf 'error: multiple email addresses provided\n' >&2
-            exit 1
-        fi
+	*)
+		if [[ $email ]]; then
+			printf 'error: multiple email addresses provided\n' >&2
+			exit 1
+		fi
 
-        email=$1
-        ;;
-    esac
+		email=$1
+		;;
+	esac
 
-    shift
+	shift
 done
 
 # Trim whitespace and lowercase email
@@ -81,41 +81,40 @@ email=${email%"${email##*[![:space:]]}"}
 email=${email,,}
 
 if [[ ! $email ]]; then
-    printf 'error: email is required\n' >&2
-    usage >&2
-    exit 1
+	printf 'error: email is required\n' >&2
+	usage >&2
+	exit 1
 fi
 
 if [[ $email != *@* ]]; then
-    printf 'error: invalid email address: %s\n' "$email" >&2
-    exit 2
+	printf 'error: invalid email address: %s\n' "$email" >&2
+	exit 2
 fi
 
 if [[ ! $size =~ ^[0-9]+$ ]]; then
-    printf 'error: invalid size: %s\n' "$size" >&2
-    exit 2
+	printf 'error: invalid size: %s\n' "$size" >&2
+	exit 2
 fi
 
 case $default in
 404 | mp | identicon | monsterid | wavatar | retro | robohash | blank) ;;
 *)
-    printf 'error: invalid default image type: %s\n' "$default" >&2
-    exit 2
-    ;;
+	printf 'error: invalid default image type: %s\n' "$default" >&2
+	exit 2
+	;;
 esac
 
-# Generate SHA256 hash of the email
 if ! IFS=' ' read -r hash _ < <(printf '%s' "$email" | sha256sum); then
-    printf 'error: failed to generate hash\n' >&2
-    exit 2
+	printf 'error: failed to generate hash\n' >&2
+	exit 2
 fi
 
 if [[ ! $hash ]]; then
-    printf 'error: empty hash\n' >&2
-    exit 2
+	printf 'error: empty hash\n' >&2
+	exit 2
 fi
 
 printf 'https://www.gravatar.com/avatar/%s?s=%s&d=%s\n' \
-    "$hash" \
-    "$size" \
-    "$default"
+	"$hash" \
+	"$size" \
+	"$default"

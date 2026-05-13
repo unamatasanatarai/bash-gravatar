@@ -3,6 +3,8 @@
 program=${0##*/}
 dir=${0%/*}
 
+[[ $dir == "$0" ]] && dir=.
+
 filename=gravatar.jpg
 args_for_url=()
 
